@@ -124,7 +124,7 @@ class ReviewController extends Controller
 
     public function vote(Request $request, $id)
     {
-        $review = ProductReview::find($id);
+        $review = ProductReview::approved()->find($id);
         if (! $review) {
             return response()->json(['message' => 'Review not found'], 404);
         }

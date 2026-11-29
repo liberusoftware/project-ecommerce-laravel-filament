@@ -168,7 +168,7 @@ Route::get('/product/{product}/reviews', [ReviewController::class, 'show'])->nam
 Route::middleware('auth')->group(function () {
     Route::post('/reviews', [ReviewController::class, 'store'])->name('reviews.store');
     Route::post('/reviews/approve/{id}', [ReviewController::class, 'approve'])->name('reviews.approve');
-    Route::post('/reviews/{id}/vote', [ReviewController::class, 'vote'])->name('reviews.vote');
+    Route::post('/reviews/{id}/vote', [ReviewController::class, 'vote'])->middleware('throttle:10,1')->name('reviews.vote');
 });
 
 Route::get('/product/{product}/ratings/average', [RatingController::class, 'calculateAverageRating'])->name('ratings.average');
