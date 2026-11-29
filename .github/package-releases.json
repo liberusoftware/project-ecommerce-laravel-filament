@@ -17,18 +17,18 @@
   },
   "liberusoftware/tenancy": {
     "path": "modules/tenancy",
-    "reference": "9c107d1e47b0e164cd297a5537255e61e99d8c07",
+    "reference": "4807f3e7a00aeb447c67993ed46598475de2cc9e",
     "repository": "https://github.com/liberusoftware/module-tenancy",
-    "source_signature": "d9e8e8c885552ad3d292100622661bddde26dbc9493c784121ecc6b6b689dfa5",
-    "source_tree": "2ea9dca4c6a909850f2eb066ca389824490ff9fa",
-    "version": "1.2.3"
+    "source_signature": "e2c144e59e392ace248cc59e6286252e541e83438928d4a458c14e32795e3202",
+    "source_tree": "9b1217b4d0159a045fd0e0a0e96c78f38ca8c3db",
+    "version": "1.3.1"
   },
   "liberusoftware/users-roles": {
     "path": "modules/users-roles",
-    "reference": "4aa49df470411bdea1f54abd1a6e76c6173b68d9",
+    "reference": "6040ce61d58f32c5879adf7fd8b90beaead73264",
     "repository": "https://github.com/liberusoftware/module-users-roles",
-    "source_signature": "96033d42d8fc17173e90e6666fb0019d2b232b7ff059b4f520990da2fd7047bc",
-    "source_tree": "65cfb9174db082b10ff8e929ec58bad5d6f414f3",
-    "version": "1.0.3"
+    "source_signature": "366571dec9b73e767638e72f564a9cc52b22918b9108233b9f483936e99f99df",
+    "source_tree": "1895cf869d0122400957288cd8fc2696fb3e9f17",
+    "version": "1.1.1"
   }
 }
