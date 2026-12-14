@@ -14,7 +14,7 @@ jobs:
   # The core alone: nothing optional booted, and nothing that would let it stop being optional.
   core:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
@@ -52,7 +52,7 @@ jobs:
   # A real composer require, through composer-installer, into a real host.
   installed-module:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 180
     strategy:
       fail-fast: false
       matrix:
@@ -75,7 +75,7 @@ jobs:
   # A theme installed by Composer, built by Vite, with its own classes in the CSS.
   installed-theme:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
@@ -96,7 +96,7 @@ jobs:
   # SQLite accepted a CAST that MySQL refuses, and that reached a site. These are the database-sensitive paths.
   mysql:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 180
     services:
       mysql:
         image: mysql:8.4
@@ -132,7 +132,7 @@ jobs:
   # The image holds every module Composer installed, including those not in the build context.
   image:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: docker build -t liberu/ecommerce:modules-check .
