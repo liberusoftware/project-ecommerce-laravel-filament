@@ -7,6 +7,25 @@ use App\Models\Store;
 use App\Services\ChannelResolver;
 use App\Services\PaymentGateways\StripeGateway;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Liberu\Payment\Contracts\Contracts\PaymentCaptureAndRefundContract;
+use Liberu\Payment\Contracts\Contracts\PaymentGatewayAdapterContract;
+use Liberu\Payment\Contracts\Contracts\PaymentGatewayRegistryContract;
+use Liberu\Payment\Contracts\Contracts\PaymentIntentServiceContract;
+use Liberu\Payment\Contracts\DTOs\CancelPaymentIntentCommand;
+use Liberu\Payment\Contracts\DTOs\CapturePaymentCommand;
+use Liberu\Payment\Contracts\DTOs\ConfirmPaymentIntentCommand;
+use Liberu\Payment\Contracts\DTOs\ConnectionHealthDto;
+use Liberu\Payment\Contracts\DTOs\CreatePaymentIntentCommand;
+use Liberu\Payment\Contracts\DTOs\MerchantAccountContextDto;
+use Liberu\Payment\Contracts\DTOs\PaymentCapabilityDescriptorDto;
+use Liberu\Payment\Contracts\DTOs\PaymentCaptureResultDto;
+use Liberu\Payment\Contracts\DTOs\PaymentIntentResultDto;
+use Liberu\Payment\Contracts\DTOs\PaymentRefundResultDto;
+use Liberu\Payment\Contracts\DTOs\PaymentVoidResultDto;
+use Liberu\Payment\Contracts\DTOs\RefundPaymentCommand;
+use Liberu\Payment\Contracts\DTOs\VoidPaymentCommand;
+use Liberu\Payment\Contracts\Enums\PaymentLifecycleState;
+use Liberu\Payment\Core\Services\PaymentOrchestrator;
 use Stripe\StripeClient;
 use Tests\TestCase;
 
@@ -15,7 +34,7 @@ class StripeGatewayTest extends TestCase
 {
     use RefreshDatabase;
 
-    private object $calls;
+    private \ArrayObject $calls;
 
     protected function setUp(): void
     {
@@ -23,30 +42,101 @@ class StripeGatewayTest extends TestCase
 
         $this->calls = new \ArrayObject;
         $calls = $this->calls;
-        $service = new class($calls)
+
+        $adapter = new class($calls) implements PaymentCaptureAndRefundContract, PaymentGatewayAdapterContract, PaymentIntentServiceContract
         {
-            public function __construct(private \ArrayObject $calls) {}
+            public function __construct(private readonly \ArrayObject $calls) {}
 
-            public function create(array $params): object
+            public function providerKey(): string
             {
-                $this->calls[] = $params;
+                return 'stripe';
+            }
 
-                return (object) ['id' => 'ch_1', 'status' => 'succeeded'];
+            public function descriptor(): PaymentCapabilityDescriptorDto
+            {
+                return new PaymentCapabilityDescriptorDto('stripe', 'Stripe', []);
+            }
+
+            public function test_connection(MerchantAccountContextDto $account): ConnectionHealthDto
+            {
+                return new ConnectionHealthDto('stripe', true, 'ok');
+            }
+
+            public function createIntent(CreatePaymentIntentCommand $command): PaymentIntentResultDto
+            {
+                $this->calls[] = [
+                    'currency' => strtolower($command->amount->currency),
+                    'amount' => $command->amount->amountMinor,
+                ];
+
+                return new PaymentIntentResultDto(
+                    providerKey: 'stripe',
+                    providerIntentId: 'ch_1',
+                    state: PaymentLifecycleState::Captured,
+                    amount: $command->amount,
+                );
+            }
+
+            public function confirmIntent(ConfirmPaymentIntentCommand $command): PaymentIntentResultDto
+            {
+                throw new \BadMethodCallException('Not used in test.');
+            }
+
+            public function cancelIntent(CancelPaymentIntentCommand $command): PaymentIntentResultDto
+            {
+                throw new \BadMethodCallException('Not used in test.');
+            }
+
+            public function capture(CapturePaymentCommand $command): PaymentCaptureResultDto
+            {
+                throw new \BadMethodCallException('Not used in test.');
+            }
+
+            public function voidAuthorization(VoidPaymentCommand $command): PaymentVoidResultDto
+            {
+                throw new \BadMethodCallException('Not used in test.');
+            }
+
+            public function refund(RefundPaymentCommand $command): PaymentRefundResultDto
+            {
+                $this->calls[] = [
+                    'currency' => strtolower($command->amount->currency),
+                    'amount' => $command->amount->amountMinor,
+                ];
+
+                return new PaymentRefundResultDto(
+                    providerKey: 'stripe',
+                    providerReference: $command->providerReference,
+                    providerRefundId: 're_1',
+                    state: PaymentLifecycleState::Refunded,
+                    refundedAmount: $command->amount,
+                );
             }
         };
 
-        $this->app->bind(StripeClient::class, fn () => new class($service) extends StripeClient
+        $registry = new class($adapter) implements PaymentGatewayRegistryContract
         {
-            public function __construct(private object $service)
+            public function __construct(private readonly PaymentGatewayAdapterContract $adapter) {}
+
+            public function register(PaymentGatewayAdapterContract $adapter): void {}
+
+            public function has(string $providerKey): bool
             {
-                parent::__construct('sk_test_x');
+                return $providerKey === 'stripe';
             }
 
-            public function __get($name)
+            public function resolve(string $providerKey): PaymentGatewayAdapterContract
             {
-                return $this->service;
+                return $this->adapter;
             }
-        });
+
+            public function all(): array
+            {
+                return ['stripe' => $this->adapter];
+            }
+        };
+
+        $this->app->bind(StripeGateway::class, fn () => new StripeGateway(new PaymentOrchestrator($registry)));
     }
 
     public function test_a_charge_is_in_the_store_currency_and_whole_minor_units(): void

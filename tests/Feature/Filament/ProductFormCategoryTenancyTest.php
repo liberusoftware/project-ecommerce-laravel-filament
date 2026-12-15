@@ -2,18 +2,22 @@
 
 namespace Tests\Feature\Filament;
 
-use App\Filament\App\Resources\Products\ProductResource;
+use App\Filament\App\Resources\Products\Pages\CreateProduct;
 use App\Models\ProductCategory;
 use App\Models\Store;
 use App\Models\Team;
 use App\Models\User;
+use Filament\Facades\Filament;
+use Filament\Forms\Components\Select;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 /**
- * ProductCategory has no /app resource, so Filament's team scope never reaches
- * the product form's category options; the store scope is their only filter.
+ * The product form's Category select must offer only the tenant's own store's
+ * categories. Filament 5 loads dynamic closure-scoped select options via
+ * `getOptions()` rather than rendering them inline in the initial HTML.
  */
 class ProductFormCategoryTenancyTest extends TestCase
 {
@@ -29,18 +33,27 @@ class ProductFormCategoryTenancyTest extends TestCase
         ]);
     }
 
-    private function createProductPageAs(Team $team): string
+    /** @return array<int|string, string> */
+    private function categoryOptionsAs(Team $team): array
     {
-        // Over HTTP, so Filament's tenancy middleware runs. Authorization is
-        // opened up to isolate the scoping from Shield's permission layer.
         Gate::before(fn () => true);
         $user = User::factory()->create(['current_team_id' => $team->id]);
         $team->users()->attach($user, ['role' => 'admin']);
         $this->actingAs($user);
+        Filament::setCurrentPanel(Filament::getPanel('app'));
+        Filament::setTenant($team);
 
-        return $this->get(ProductResource::getUrl('create', tenant: $team, panel: 'app'))
-            ->assertOk()
-            ->getContent();
+        $schema = Livewire::test(CreateProduct::class)
+            ->instance()
+            ->getSchema('form');
+
+        foreach ($schema->getFlatComponents(withActions: false, withHidden: true) as $component) {
+            if ($component instanceof Select && $component->getName() === 'category_id') {
+                return $component->getOptions();
+            }
+        }
+
+        $this->fail('Expected category_id Select component on CreateProduct form.');
     }
 
     private function otherMerchant(): Store
@@ -55,9 +68,9 @@ class ProductFormCategoryTenancyTest extends TestCase
     {
         $this->otherMerchant();
 
-        $body = $this->createProductPageAs(Team::factory()->create());
+        $options = $this->categoryOptionsAs(Team::factory()->create());
 
-        $this->assertStringNotContainsString('TheirCategory', $body);
+        $this->assertNotContains('TheirCategory', $options);
     }
 
     public function test_a_merchant_is_offered_only_their_own_categories(): void
@@ -66,9 +79,9 @@ class ProductFormCategoryTenancyTest extends TestCase
         $team = Team::factory()->create();
         $this->category(Store::factory()->create(['team_id' => $team->id]), 'OurCategory');
 
-        $body = $this->createProductPageAs($team);
+        $options = $this->categoryOptionsAs($team);
 
-        $this->assertStringContainsString('OurCategory', $body);
-        $this->assertStringNotContainsString('TheirCategory', $body);
+        $this->assertContains('OurCategory', $options);
+        $this->assertNotContains('TheirCategory', $options);
     }
 }

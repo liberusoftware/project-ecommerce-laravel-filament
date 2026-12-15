@@ -144,7 +144,7 @@ class ReviewControllerTest extends TestCase
 
     public function test_vote_helpful_increments_helpful_votes(): void
     {
-        $review = ProductReview::factory()->create(['helpful_votes' => 0]);
+        $review = ProductReview::factory()->create(['approved' => true, 'helpful_votes' => 0]);
 
         $response = $this->actingAs(User::factory()->create())->postJson("/reviews/{$review->id}/vote", ['vote' => 'helpful']);
 
@@ -154,7 +154,7 @@ class ReviewControllerTest extends TestCase
 
     public function test_vote_unhelpful_increments_unhelpful_votes(): void
     {
-        $review = ProductReview::factory()->create(['unhelpful_votes' => 0]);
+        $review = ProductReview::factory()->create(['approved' => true, 'unhelpful_votes' => 0]);
 
         $response = $this->actingAs(User::factory()->create())->postJson("/reviews/{$review->id}/vote", ['vote' => 'unhelpful']);
 
@@ -164,7 +164,7 @@ class ReviewControllerTest extends TestCase
 
     public function test_vote_returns_400_for_invalid_type(): void
     {
-        $review = ProductReview::factory()->create();
+        $review = ProductReview::factory()->create(['approved' => true]);
 
         $response = $this->actingAs(User::factory()->create())->postJson("/reviews/{$review->id}/vote", ['vote' => 'bogus']);
 

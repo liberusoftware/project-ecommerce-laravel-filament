@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
+use Laravel\Cashier\Billable;
 use Laravel\Cashier\Subscription as CashierSubscription;
 use Tests\TestCase;
 
@@ -22,6 +23,10 @@ class CashierIntegrationTest extends TestCase
 
     public function test_user_is_billable(): void
     {
+        if (! trait_exists(Billable::class)) {
+            $this->markTestSkipped('Laravel Cashier was replaced by liberusoftware/payment-core.');
+        }
+
         $user = User::factory()->create();
 
         $this->assertTrue(method_exists($user, 'newSubscription'));

@@ -10,6 +10,7 @@ use Liberu\Payment\Contracts\DTOs\CapturePaymentCommand;
 use Liberu\Payment\Contracts\DTOs\MerchantAccountContextDto;
 use Liberu\Payment\Contracts\DTOs\MoneyAmount;
 use Liberu\Payment\Contracts\DTOs\RefundPaymentCommand;
+use Liberu\Payment\Contracts\Enums\PaymentLifecycleState;
 use Liberu\Payment\Core\Services\PaymentOrchestrator;
 use Throwable;
 
@@ -38,6 +39,14 @@ class PayPalGateway implements PaymentGatewayInterface
                 idempotencyKey: 'paypal_cap_'.$orderId,
                 amount: new MoneyAmount((int) round($amount * 100), Money::currency()),
             ));
+
+            if ($result->state !== PaymentLifecycleState::Captured) {
+                return [
+                    'success' => false,
+                    'status' => $result->state->value,
+                    'error' => 'PayPal capture did not complete: '.$result->state->value,
+                ];
+            }
 
             return [
                 'success' => true,
