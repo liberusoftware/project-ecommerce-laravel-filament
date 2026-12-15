@@ -45,7 +45,7 @@ class PayPalGatewayTest extends TestCase
                 return new PaymentCapabilityDescriptorDto('paypal', 'PayPal', []);
             }
 
-            public function test_connection(MerchantAccountContextDto $account): ConnectionHealthDto
+            public function testConnection(MerchantAccountContextDto $account): ConnectionHealthDto
             {
                 return new ConnectionHealthDto('paypal', true, 'ok');
             }

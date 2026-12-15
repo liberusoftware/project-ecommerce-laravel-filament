@@ -57,7 +57,7 @@ class StripeGatewayTest extends TestCase
                 return new PaymentCapabilityDescriptorDto('stripe', 'Stripe', []);
             }
 
-            public function test_connection(MerchantAccountContextDto $account): ConnectionHealthDto
+            public function testConnection(MerchantAccountContextDto $account): ConnectionHealthDto
             {
                 return new ConnectionHealthDto('stripe', true, 'ok');
             }
