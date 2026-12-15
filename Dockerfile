@@ -9,6 +9,8 @@ FROM php:${PHP_VERSION}-cli-alpine AS composer-deps
 
 WORKDIR /app
 
+RUN apk add --no-cache git
+
 # Install required extensions for composer install.
 #
 # bcmath is here because moneyphp/money (via laravel/cashier) hard-requires it,
