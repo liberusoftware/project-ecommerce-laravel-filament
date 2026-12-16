@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use Exception;
 use Illuminate\Http\Request;
-use Laravel\Cashier\Exceptions\IncompletePayment;
+use Throwable;
 
 class StripePaymentController extends Controller
 {
@@ -21,8 +21,10 @@ class StripePaymentController extends Controller
             $subscription = $user->newSubscription('default', $plan)->create($request->input('payment_method'));
 
             return response()->json(['success' => true, 'subscription_id' => $subscription->stripe_id]);
-        } catch (IncompletePayment $exception) {
-            return response()->json(['success' => false, 'error' => $exception->getMessage()], 402);
+        } catch (Throwable $exception) {
+            $status = str_ends_with($exception::class, 'IncompletePayment') ? 402 : 400;
+
+            return response()->json(['success' => false, 'error' => $exception->getMessage()], $status);
         }
     }
 

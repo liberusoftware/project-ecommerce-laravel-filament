@@ -2,7 +2,7 @@
 
 namespace App\Services;
 
-use Srmklive\PayPal\Services\PayPal as PayPalClient;
+use RuntimeException;
 use Throwable;
 
 /**
@@ -13,10 +13,12 @@ use Throwable;
  */
 class SubscriptionService
 {
-    private ?PayPalClient $provider = null;
+    private const PAYPAL_CLIENT_CLASS = 'Srmklive\\PayPal\\Services\\PayPal';
+
+    private ?object $provider = null;
 
     /** Inject a preconfigured client (used in tests). */
-    public function setProvider(PayPalClient $provider): void
+    public function setProvider(object $provider): void
     {
         $this->provider = $provider;
     }
@@ -74,10 +76,16 @@ class SubscriptionService
         return ['success' => false, 'error' => 'Changing a PayPal subscription plan is not supported.'];
     }
 
-    private function provider(): PayPalClient
+    private function provider(): object
     {
         if ($this->provider === null) {
-            $provider = new PayPalClient;
+            $clientClass = self::PAYPAL_CLIENT_CLASS;
+
+            if (! class_exists($clientClass)) {
+                throw new RuntimeException('PayPal subscription client (srmklive/paypal) is not installed.');
+            }
+
+            $provider = new $clientClass;
             $provider->setApiCredentials(config('paypal'));
             $provider->getAccessToken();
             $this->provider = $provider;

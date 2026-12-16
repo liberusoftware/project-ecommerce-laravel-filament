@@ -5,10 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\PaypalSubscription;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Srmklive\PayPal\Services\PayPal as PayPalClient;
 
 class PaypalWebhookController extends Controller
 {
+    private const PAYPAL_CLIENT_CLASS = 'Srmklive\\PayPal\\Services\\PayPal';
+
     /**
      * Local (crypto) status → target: only the subscription lifecycle events that
      * change our stored status. Everything else is acknowledged and ignored.
@@ -27,11 +28,12 @@ class PaypalWebhookController extends Controller
      * the only gate. Verification is fully local (RSA-SHA256 against PayPal's cert), so
      * no API credentials or round-trip are needed.
      */
-    public function handle(Request $request, PayPalClient $paypal): JsonResponse
+    public function handle(Request $request): JsonResponse
     {
         $webhookId = (string) config('paypal.webhook_id');
+        $paypal = $this->resolvePaypalClient();
 
-        $verified = $webhookId !== '' && $paypal->verifyWebHookLocally(
+        $verified = $webhookId !== '' && $paypal !== null && $paypal->verifyWebHookLocally(
             $this->flatHeaders($request),
             $webhookId,
             $request->getContent(),
@@ -53,6 +55,17 @@ class PaypalWebhookController extends Controller
         }
 
         return response()->json(['received' => true]);
+    }
+
+    private function resolvePaypalClient(): ?object
+    {
+        if (app()->bound(self::PAYPAL_CLIENT_CLASS) || class_exists(self::PAYPAL_CLIENT_CLASS)) {
+            $client = app(self::PAYPAL_CLIENT_CLASS);
+
+            return is_object($client) ? $client : null;
+        }
+
+        return null;
     }
 
     /**
