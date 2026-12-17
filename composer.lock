@@ -5175,11 +5175,11 @@
         },
         {
             "name": "liberusoftware/affiliate-core",
-            "version": "v1.0.5",
+            "version": "v1.0.6",
             "source": {
                 "type": "git",
                 "url": "https://github.com/liberusoftware/affiliate-core.git",
-                "reference": "a621dc1c1b6e72a1baec7c79df0d6aac016602fe"
+                "reference": "96f7a53415ba6b568298bd7a24359c6bf48dad6e"
             },
             "require": {
                 "illuminate/database": "^13.0",
@@ -5208,7 +5208,7 @@
                 "MIT"
             ],
             "description": "Reusable affiliate program, referral attribution, commission ledger, clawback, and payout engine extending liberusoftware/affiliate-contracts.",
-            "time": "2026-12-14T12:48:30+00:00"
+            "time": "2026-12-15T15:34:02+00:00"
         },
         {
             "name": "liberusoftware/composer-installer",
@@ -5377,11 +5377,11 @@
         },
         {
             "name": "liberusoftware/module-manager",
-            "version": "1.10.4",
+            "version": "1.10.5",
             "source": {
                 "type": "git",
                 "url": "https://github.com/liberusoftware/module-module-manager.git",
-                "reference": "a9d7ea70e0c01637b03835b9440165e4a4d27e00"
+                "reference": "124a79ac695c8ab46f8bf772454bfffc06c992f7"
             },
             "require": {
                 "composer/semver": "^3.5.2",
@@ -5422,7 +5422,7 @@
                 "MIT"
             ],
             "description": "Deterministic manifest discovery and runtime enablement for Liberu modules.",
-            "time": "2026-12-14T13:17:10+00:00"
+            "time": "2026-12-15T15:16:34+00:00"
         },
         {
             "name": "liberusoftware/module-manager-filament",
@@ -5471,11 +5471,11 @@
         },
         {
             "name": "liberusoftware/passkeys",
-            "version": "v1.0.2",
+            "version": "v1.0.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/liberusoftware/passkeys.git",
-                "reference": "b76fe0c49958e795b3879682d5bb7a3f3f40b74d"
+                "reference": "ea142659027ec88e2bc3fe1331de42c6955c55ab"
             },
             "require": {
                 "illuminate/contracts": "^13.0",
@@ -5503,15 +5503,15 @@
                 "MIT"
             ],
             "description": "WebAuthn / FIDO2 passkey registration, discoverable passwordless sign-in, step-up authentication, and clone detection for Liberu.",
-            "time": "2026-11-24T21:14:38+00:00"
+            "time": "2026-12-15T16:27:57+00:00"
         },
         {
             "name": "liberusoftware/payment-adyen",
-            "version": "v1.0.3",
+            "version": "v1.0.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/liberusoftware/payment-adyen.git",
-                "reference": "61d8b8fed51bd1e32754a2a8aad93cbbe434b7d9"
+                "reference": "8079e5d1864676f3f7650ed4ecd813b7cff66919"
             },
             "require": {
                 "illuminate/http": "^13.0",
@@ -5539,15 +5539,15 @@
                 "MIT"
             ],
             "description": "Unified Adyen merchant payment adapter implementing liberusoftware/payment-contracts.",
-            "time": "2026-11-24T21:14:41+00:00"
+            "time": "2026-12-15T16:28:01+00:00"
         },
         {
             "name": "liberusoftware/payment-contracts",
-            "version": "v1.1.2",
+            "version": "v1.1.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/liberusoftware/payment-contracts.git",
-                "reference": "c7678ef7e26fae38a936a9f2fb9105f88c4ef271"
+                "reference": "dcd50d2a1fc06082eb25264ed732de32f9123a15"
             },
             "require": {
                 "illuminate/contracts": "^13.0",
@@ -5579,15 +5579,15 @@
                 "MIT"
             ],
             "description": "Provider-neutral merchant payment gateway contracts, DTOs, and lifecycle state machine for Liberu.",
-            "time": "2026-11-24T21:14:45+00:00"
+            "time": "2026-12-15T16:28:05+00:00"
         },
         {
             "name": "liberusoftware/payment-core",
-            "version": "v1.1.3",
+            "version": "v1.1.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/liberusoftware/payment-core.git",
-                "reference": "b36ecabfd1c81ef44f38f50ab16902d88ebf68ef"
+                "reference": "99b434472f8d6c9c1989534d3c098ee0480d3df6"
             },
             "require": {
                 "illuminate/database": "^13.0",
@@ -5616,15 +5616,15 @@
                 "MIT"
             ],
             "description": "Provider-neutral merchant payment orchestration, gateway registry, idempotency, webhook inbox, and reconciliation core.",
-            "time": "2026-11-24T21:39:13+00:00"
+            "time": "2026-12-15T16:28:09+00:00"
         },
         {
             "name": "liberusoftware/payment-gocardless",
-            "version": "v1.0.3",
+            "version": "v1.0.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/liberusoftware/payment-gocardless.git",
-                "reference": "e30c1c0e729dda5dd29175e40858d57f44b073ef"
+                "reference": "c660b929697a52e4b1476b1fab2509365cb68a34"
             },
             "require": {
                 "illuminate/http": "^13.0",
@@ -5652,15 +5652,15 @@
                 "MIT"
             ],
             "description": "Unified GoCardless merchant payment adapter implementing liberusoftware/payment-contracts.",
-            "time": "2026-11-24T21:14:48+00:00"
+            "time": "2026-12-15T16:28:12+00:00"
         },
         {
             "name": "liberusoftware/payment-mollie",
-            "version": "v1.0.3",
+            "version": "v1.0.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/liberusoftware/payment-mollie.git",
-                "reference": "97e379fda2706156976ea3645d81529c635aaee7"
+                "reference": "3974d13188828f9a888dac721f4a8d78372d3103"
             },
             "require": {
                 "illuminate/http": "^13.0",
@@ -5688,15 +5688,15 @@
                 "MIT"
             ],
             "description": "Unified Mollie merchant payment adapter implementing liberusoftware/payment-contracts.",
-            "time": "2026-11-24T21:14:52+00:00"
+            "time": "2026-12-15T16:28:15+00:00"
         },
         {
             "name": "liberusoftware/payment-paddle",
-            "version": "v1.0.3",
+            "version": "v1.0.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/liberusoftware/payment-paddle.git",
-                "reference": "65b76d7bf7d68c088c558a5e0f1cf2049d911c06"
+                "reference": "8837140303e29e98a03db2fc68869ea7be3e7291"
             },
             "require": {
                 "illuminate/http": "^13.0",
@@ -5724,15 +5724,15 @@
                 "MIT"
             ],
             "description": "Unified Paddle Billing merchant payment adapter implementing liberusoftware/payment-contracts.",
-            "time": "2026-11-24T21:14:55+00:00"
+            "time": "2026-12-15T16:28:19+00:00"
         },
         {
             "name": "liberusoftware/payment-paypal",
-            "version": "v1.0.3",
+            "version": "v1.0.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/liberusoftware/payment-paypal.git",
-                "reference": "2679bbbbea7dd42e6de7d40ffdfd9973e6f2d65e"
+                "reference": "7ca6b51aae6cc6e85290a8c75a36f60094bdd9df"
             },
             "require": {
                 "illuminate/http": "^13.0",
@@ -5760,15 +5760,15 @@
                 "MIT"
             ],
             "description": "Unified PayPal merchant payment adapter implementing liberusoftware/payment-contracts.",
-            "time": "2026-11-24T21:14:58+00:00"
+            "time": "2026-12-15T16:28:22+00:00"
         },
         {
             "name": "liberusoftware/payment-square",
-            "version": "v1.0.3",
+            "version": "v1.0.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/liberusoftware/payment-square.git",
-                "reference": "49cc89068d12761da39e0937725a0ee1d527bd46"
+                "reference": "c79a7f5cf30a1ccdae1a1dcefafbed7a57734c69"
             },
             "require": {
                 "illuminate/http": "^13.0",
@@ -5796,15 +5796,15 @@
                 "MIT"
             ],
             "description": "Unified Square merchant payment adapter implementing liberusoftware/payment-contracts.",
-            "time": "2026-11-24T21:15:03+00:00"
+            "time": "2026-12-15T16:28:26+00:00"
         },
         {
             "name": "liberusoftware/payment-stripe",
-            "version": "v1.0.3",
+            "version": "v1.0.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/liberusoftware/payment-stripe.git",
-                "reference": "1260b14d20048ee01e0b290e001409b69f3865d1"
+                "reference": "263a576d809f3259545be729bd33b4d50a050590"
             },
             "require": {
                 "illuminate/support": "^13.0",
@@ -5832,7 +5832,7 @@
                 "MIT"
             ],
             "description": "Unified Stripe merchant payment adapter implementing liberusoftware/payment-contracts on stripe/stripe-php ^23.0.",
-            "time": "2026-11-24T21:15:07+00:00"
+            "time": "2026-12-15T16:28:30+00:00"
         },
         {
             "name": "liberusoftware/shipping-contracts",
@@ -6120,16 +6120,16 @@
         },
         {
             "name": "liberusoftware/tenancy",
-            "version": "1.3.1",
+            "version": "1.3.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/liberusoftware/module-tenancy.git",
-                "reference": "4807f3e7a00aeb447c67993ed46598475de2cc9e"
+                "reference": "5831a9613c3de9198d8d3ecad42156a6cd122725"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/liberusoftware/module-tenancy/zipball/4807f3e7a00aeb447c67993ed46598475de2cc9e",
-                "reference": "4807f3e7a00aeb447c67993ed46598475de2cc9e",
+                "url": "https://api.github.com/repos/liberusoftware/module-tenancy/zipball/5831a9613c3de9198d8d3ecad42156a6cd122725",
+                "reference": "5831a9613c3de9198d8d3ecad42156a6cd122725",
                 "shasum": ""
             },
             "require": {
@@ -6167,22 +6167,22 @@
             "description": "Shared Filament and Jetstream team tenancy with scoped runtime context and Eloquent isolation.",
             "support": {
                 "issues": "https://github.com/liberusoftware/module-tenancy/issues",
-                "source": "https://github.com/liberusoftware/module-tenancy/tree/v1.3.1"
+                "source": "https://github.com/liberusoftware/module-tenancy/tree/v1.3.3"
             },
-            "time": "2026-11-27T07:15:31+00:00"
+            "time": "2026-12-16T03:30:09+00:00"
         },
         {
             "name": "liberusoftware/users-roles",
-            "version": "1.1.1",
+            "version": "1.1.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/liberusoftware/module-users-roles.git",
-                "reference": "6040ce61d58f32c5879adf7fd8b90beaead73264"
+                "reference": "c562d4b53d35bfe850bcd4c05d1c0ea655cfbdd9"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/liberusoftware/module-users-roles/zipball/6040ce61d58f32c5879adf7fd8b90beaead73264",
-                "reference": "6040ce61d58f32c5879adf7fd8b90beaead73264",
+                "url": "https://api.github.com/repos/liberusoftware/module-users-roles/zipball/c562d4b53d35bfe850bcd4c05d1c0ea655cfbdd9",
+                "reference": "c562d4b53d35bfe850bcd4c05d1c0ea655cfbdd9",
                 "shasum": ""
             },
             "require": {
@@ -6201,11 +6201,6 @@
             "extra": {
                 "liberu": {
                     "name": "users-roles"
-                },
-                "laravel": {
-                    "providers": [
-                        "Liberu\\Foundation\\UsersRoles\\UsersRolesServiceProvider"
-                    ]
                 }
             },
             "autoload": {
@@ -6220,9 +6215,9 @@
             "description": "Shared users, role lookup, user policies, and user factories.",
             "support": {
                 "issues": "https://github.com/liberusoftware/module-users-roles/issues",
-                "source": "https://github.com/liberusoftware/module-users-roles/tree/v1.1.1"
+                "source": "https://github.com/liberusoftware/module-users-roles/tree/v1.1.3"
             },
-            "time": "2026-11-27T07:17:45+00:00"
+            "time": "2026-12-16T03:30:21+00:00"
         },
         {
             "name": "livewire/livewire",
@@ -14218,16 +14213,16 @@
         },
         {
             "name": "webonyx/graphql-php",
-            "version": "v15.53.0",
+            "version": "v15.54.6",
             "source": {
                 "type": "git",
                 "url": "https://github.com/webonyx/graphql-php.git",
-                "reference": "fa25d30c9509625ea62704456775d8efb3caf63d"
+                "reference": "870d7bc33ddcf11f1bd91d1a45a5548fa5f2b86b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/webonyx/graphql-php/zipball/fa25d30c9509625ea62704456775d8efb3caf63d",
-                "reference": "fa25d30c9509625ea62704456775d8efb3caf63d",
+                "url": "https://api.github.com/repos/webonyx/graphql-php/zipball/870d7bc33ddcf11f1bd91d1a45a5548fa5f2b86b",
+                "reference": "870d7bc33ddcf11f1bd91d1a45a5548fa5f2b86b",
                 "shasum": ""
             },
             "require": {
@@ -14280,7 +14275,7 @@
             ],
             "support": {
                 "issues": "https://github.com/webonyx/graphql-php/issues",
-                "source": "https://github.com/webonyx/graphql-php/tree/v15.53.0"
+                "source": "https://github.com/webonyx/graphql-php/tree/v15.54.6"
             },
             "funding": [
                 {
@@ -14292,7 +14287,7 @@
                     "type": "open_collective"
                 }
             ],
-            "time": "2026-12-16T13:46:08+00:00"
+            "time": "2026-12-17T13:33:59+00:00"
         }
     ],
     "packages-dev": [
@@ -15129,16 +15124,16 @@
         },
         {
             "name": "phpunit/php-code-coverage",
-            "version": "14.6.3",
+            "version": "14.6.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/sebastianbergmann/php-code-coverage.git",
-                "reference": "f8799c29217d9f8c91fa0948e68dc8ec67b0e0bf"
+                "reference": "76fdb2b43a41ddef1ed7cb99383a987b3088ebe0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sebastianbergmann/php-code-coverage/zipball/f8799c29217d9f8c91fa0948e68dc8ec67b0e0bf",
-                "reference": "f8799c29217d9f8c91fa0948e68dc8ec67b0e0bf",
+                "url": "https://api.github.com/repos/sebastianbergmann/php-code-coverage/zipball/76fdb2b43a41ddef1ed7cb99383a987b3088ebe0",
+                "reference": "76fdb2b43a41ddef1ed7cb99383a987b3088ebe0",
                 "shasum": ""
             },
             "require": {
@@ -15156,7 +15151,7 @@
                 "sebastian/version": "^7.1.0"
             },
             "require-dev": {
-                "phpunit/phpunit": "^13.5.2"
+                "phpunit/phpunit": "^13.5.4"
             },
             "suggest": {
                 "ext-pcov": "PHP extension that provides line coverage",
@@ -15194,7 +15189,7 @@
             "support": {
                 "issues": "https://github.com/sebastianbergmann/php-code-coverage/issues",
                 "security": "https://github.com/sebastianbergmann/php-code-coverage/security/policy",
-                "source": "https://github.com/sebastianbergmann/php-code-coverage/tree/14.6.3"
+                "source": "https://github.com/sebastianbergmann/php-code-coverage/tree/14.6.4"
             },
             "funding": [
                 {
@@ -15210,7 +15205,7 @@
                     "type": "thanks_dev"
                 }
             ],
-            "time": "2026-12-16T08:50:00+00:00"
+            "time": "2026-12-17T15:01:45+00:00"
         },
         {
             "name": "phpunit/php-file-iterator",

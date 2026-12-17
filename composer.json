@@ -155,10 +155,10 @@
     },
     "minimum-stability": "stable",
     "prefer-stable": true,
-    "homepage": "https://github.com/liberusoftware/project-ecommerce-laravel-filament",
+    "homepage": "https://github.com/liberusoftware/project-ecommerce-laravel-php-filament",
     "support": {
-        "issues": "https://github.com/liberusoftware/project-ecommerce-laravel-filament/issues",
-        "source": "https://github.com/liberusoftware/project-ecommerce-laravel-filament"
+        "issues": "https://github.com/liberusoftware/project-ecommerce-laravel-php-filament/issues",
+        "source": "https://github.com/liberusoftware/project-ecommerce-laravel-php-filament"
     },
     "repositories": [
         {

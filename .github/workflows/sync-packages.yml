@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   sync:
-    if: github.repository == 'liberusoftware/project-ecommerce-laravel-filament'
+    if: github.repository == 'liberusoftware/project-ecommerce-laravel-php-filament'
     runs-on: ubuntu-latest
     timeout-minutes: 180
     environment: packagist
