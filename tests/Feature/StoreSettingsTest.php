@@ -142,15 +142,28 @@ class StoreSettingsTest extends TestCase
 
     public function test_the_checkout_page_offers_only_accepted_gateways(): void
     {
+        $store = $this->storefront('stripe-only.test', ['payment_gateways' => ['stripe']]);
+        $product = $this->productAt($store, ['price' => 20]);
+
+        $this->withStoredCart([$product->id => ['price' => 20, 'quantity' => 1]], store: $store)
+            ->get('http://stripe-only.test/checkout')
+            ->assertOk()
+            ->assertSee('id="tab-stripe"', false)
+            ->assertDontSee('id="tab-paypal"', false);
+    }
+
+    public function test_the_checkout_page_does_not_offer_unverified_paypal(): void
+    {
         $store = $this->storefront('paypal-only.test', ['payment_gateways' => ['paypal']]);
         $product = $this->productAt($store, ['price' => 20]);
 
         $this->withStoredCart([$product->id => ['price' => 20, 'quantity' => 1]], store: $store)
             ->get('http://paypal-only.test/checkout')
             ->assertOk()
-            ->assertSee('id="tab-paypal"', false)
+            ->assertDontSee('id="tab-paypal"', false)
             ->assertDontSee('id="tab-stripe"', false)
-            ->assertDontSee('js.stripe.com');
+            ->assertDontSee('js.stripe.com')
+            ->assertSee('This store is not taking payments online at the moment.');
     }
 
     public function test_tax_inclusive_display_is_a_store_setting(): void

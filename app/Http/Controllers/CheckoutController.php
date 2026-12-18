@@ -63,7 +63,7 @@ class CheckoutController extends Controller
 
         return view('checkout.checkout', [
             'cart' => $cart,
-            'paymentGateways' => Store::current()?->paymentGateways() ?? array_keys(PaymentGatewayFactory::GATEWAYS),
+            'paymentGateways' => PaymentGatewayFactory::offerable(Store::current()?->paymentGateways() ?? array_keys(PaymentGatewayFactory::GATEWAYS)),
             'currency' => Money::currency(),
             'shippingMethods' => $shippingMethods,
             'isGuest' => $isGuest,
