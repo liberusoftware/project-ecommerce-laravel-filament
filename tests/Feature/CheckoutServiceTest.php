@@ -124,6 +124,7 @@ class CheckoutServiceTest extends TestCase
         $order = $this->order();
         $dItem = $order->items()->create(['product_id' => $downloadable->id, 'quantity' => 1, 'price' => 10]);
         $pItem = $order->items()->create(['product_id' => $physical->id, 'quantity' => 1, 'price' => 10]);
+        $order->transitionTo(Order::STATUS_PAID);
 
         app(CheckoutService::class)->grantDownloads($order->fresh());
 
