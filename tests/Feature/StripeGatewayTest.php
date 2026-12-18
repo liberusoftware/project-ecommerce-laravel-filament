@@ -6,27 +6,15 @@ use App\Models\Channel;
 use App\Models\Store;
 use App\Services\ChannelResolver;
 use App\Services\PaymentGateways\StripeGateway;
+use App\Support\Money;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Liberu\Payment\Contracts\Contracts\PaymentCaptureAndRefundContract;
-use Liberu\Payment\Contracts\Contracts\PaymentGatewayAdapterContract;
-use Liberu\Payment\Contracts\Contracts\PaymentGatewayRegistryContract;
-use Liberu\Payment\Contracts\Contracts\PaymentIntentServiceContract;
-use Liberu\Payment\Contracts\DTOs\CancelPaymentIntentCommand;
-use Liberu\Payment\Contracts\DTOs\CapturePaymentCommand;
-use Liberu\Payment\Contracts\DTOs\ConfirmPaymentIntentCommand;
-use Liberu\Payment\Contracts\DTOs\ConnectionHealthDto;
-use Liberu\Payment\Contracts\DTOs\CreatePaymentIntentCommand;
-use Liberu\Payment\Contracts\DTOs\MerchantAccountContextDto;
-use Liberu\Payment\Contracts\DTOs\PaymentCapabilityDescriptorDto;
-use Liberu\Payment\Contracts\DTOs\PaymentCaptureResultDto;
-use Liberu\Payment\Contracts\DTOs\PaymentIntentResultDto;
-use Liberu\Payment\Contracts\DTOs\PaymentRefundResultDto;
-use Liberu\Payment\Contracts\DTOs\PaymentVoidResultDto;
-use Liberu\Payment\Contracts\DTOs\RefundPaymentCommand;
-use Liberu\Payment\Contracts\DTOs\VoidPaymentCommand;
+use Liberu\Payment\Contracts\DTOs\MoneyAmount;
 use Liberu\Payment\Contracts\Enums\PaymentLifecycleState;
 use Liberu\Payment\Core\Services\PaymentOrchestrator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Stripe\StripeClient;
+use Tests\Fixtures\Payments\FakePaymentAdapter;
+use Tests\Fixtures\Payments\FakePaymentRegistry;
 use Tests\TestCase;
 
 /** Stripe is charged in the store's currency, in whole minor units, with the configured key. */
@@ -34,107 +22,14 @@ class StripeGatewayTest extends TestCase
 {
     use RefreshDatabase;
 
-    private \ArrayObject $calls;
+    private FakePaymentAdapter $adapter;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->calls = new \ArrayObject;
-        $calls = $this->calls;
-
-        $adapter = new class($calls) implements PaymentCaptureAndRefundContract, PaymentGatewayAdapterContract, PaymentIntentServiceContract
-        {
-            public function __construct(private readonly \ArrayObject $calls) {}
-
-            public function providerKey(): string
-            {
-                return 'stripe';
-            }
-
-            public function descriptor(): PaymentCapabilityDescriptorDto
-            {
-                return new PaymentCapabilityDescriptorDto('stripe', 'Stripe', []);
-            }
-
-            public function testConnection(MerchantAccountContextDto $account): ConnectionHealthDto
-            {
-                return new ConnectionHealthDto('stripe', true, 'ok');
-            }
-
-            public function createIntent(CreatePaymentIntentCommand $command): PaymentIntentResultDto
-            {
-                $this->calls[] = [
-                    'currency' => strtolower($command->amount->currency),
-                    'amount' => $command->amount->amountMinor,
-                ];
-
-                return new PaymentIntentResultDto(
-                    providerKey: 'stripe',
-                    providerIntentId: 'ch_1',
-                    state: PaymentLifecycleState::Captured,
-                    amount: $command->amount,
-                );
-            }
-
-            public function confirmIntent(ConfirmPaymentIntentCommand $command): PaymentIntentResultDto
-            {
-                throw new \BadMethodCallException('Not used in test.');
-            }
-
-            public function cancelIntent(CancelPaymentIntentCommand $command): PaymentIntentResultDto
-            {
-                throw new \BadMethodCallException('Not used in test.');
-            }
-
-            public function capture(CapturePaymentCommand $command): PaymentCaptureResultDto
-            {
-                throw new \BadMethodCallException('Not used in test.');
-            }
-
-            public function voidAuthorization(VoidPaymentCommand $command): PaymentVoidResultDto
-            {
-                throw new \BadMethodCallException('Not used in test.');
-            }
-
-            public function refund(RefundPaymentCommand $command): PaymentRefundResultDto
-            {
-                $this->calls[] = [
-                    'currency' => strtolower($command->amount->currency),
-                    'amount' => $command->amount->amountMinor,
-                ];
-
-                return new PaymentRefundResultDto(
-                    providerKey: 'stripe',
-                    providerReference: $command->providerReference,
-                    providerRefundId: 're_1',
-                    state: PaymentLifecycleState::Refunded,
-                    refundedAmount: $command->amount,
-                );
-            }
-        };
-
-        $registry = new class($adapter) implements PaymentGatewayRegistryContract
-        {
-            public function __construct(private readonly PaymentGatewayAdapterContract $adapter) {}
-
-            public function register(PaymentGatewayAdapterContract $adapter): void {}
-
-            public function has(string $providerKey): bool
-            {
-                return $providerKey === 'stripe';
-            }
-
-            public function resolve(string $providerKey): PaymentGatewayAdapterContract
-            {
-                return $this->adapter;
-            }
-
-            public function all(): array
-            {
-                return ['stripe' => $this->adapter];
-            }
-        };
+        $this->adapter = new FakePaymentAdapter('stripe');
+        $registry = new FakePaymentRegistry($this->adapter);
 
         $this->app->bind(StripeGateway::class, fn () => new StripeGateway(new PaymentOrchestrator($registry)));
     }
@@ -147,15 +42,15 @@ class StripeGatewayTest extends TestCase
         $result = app(StripeGateway::class)->processPayment(19.99, ['token' => 'tok_visa']);
 
         $this->assertTrue($result['success']);
-        $this->assertSame('gbp', $this->calls[0]['currency']);
-        $this->assertSame(1999, $this->calls[0]['amount']);
+        $this->assertSame('gbp', $this->adapter->calls[0]['currency']);
+        $this->assertSame(1999, $this->adapter->calls[0]['amount']);
     }
 
     public function test_refunds_are_whole_minor_units(): void
     {
         app(StripeGateway::class)->refundPayment('ch_1', 0.29);
 
-        $this->assertSame(29, $this->calls[0]['amount']);
+        $this->assertSame(29, $this->adapter->calls[0]['amount']);
     }
 
     public function test_the_container_builds_the_client_with_the_configured_secret(): void
@@ -165,5 +60,53 @@ class StripeGatewayTest extends TestCase
         config(['services.stripe.secret' => 'sk_test_configured']);
 
         $this->assertSame('sk_test_configured', app(StripeClient::class)->getApiKey());
+    }
+
+    /** @return array<string, array{PaymentLifecycleState}> */
+    public static function unpaidStates(): array
+    {
+        return [
+            'authorized only' => [PaymentLifecycleState::Authorized],
+            'needs 3-D Secure' => [PaymentLifecycleState::RequiresCustomerAction],
+            'still processing' => [PaymentLifecycleState::Processing],
+            'failed' => [PaymentLifecycleState::Failed],
+        ];
+    }
+
+    #[DataProvider('unpaidStates')]
+    public function test_only_a_captured_payment_counts_as_paid(PaymentLifecycleState $state): void
+    {
+        $this->adapter->reply['state'] = $state;
+
+        $result = app(StripeGateway::class)->processPayment(10.00, ['token' => 'tok_visa']);
+
+        $this->assertFalse($result['success']);
+        $this->assertArrayNotHasKey('transaction_id', $result);
+    }
+
+    public function test_a_capture_for_a_different_amount_is_not_paid(): void
+    {
+        $this->adapter->reply['amount'] = new MoneyAmount(100, Money::currency());
+
+        $result = app(StripeGateway::class)->processPayment(10.00, ['token' => 'tok_visa']);
+
+        $this->assertFalse($result['success']);
+        $this->assertSame('Payment did not match the order total.', $result['error']);
+    }
+
+    public function test_a_capture_in_a_different_currency_is_not_paid(): void
+    {
+        $this->adapter->reply['amount'] = new MoneyAmount(1000, strtoupper(Money::currency()) === 'JPY' ? 'USD' : 'JPY');
+
+        $result = app(StripeGateway::class)->processPayment(10.00, ['token' => 'tok_visa']);
+
+        $this->assertFalse($result['success']);
+    }
+
+    public function test_a_capture_without_a_provider_reference_is_not_paid(): void
+    {
+        $this->adapter->reply['id'] = '';
+
+        $this->assertFalse(app(StripeGateway::class)->processPayment(10.00, ['token' => 'tok_visa'])['success']);
     }
 }
