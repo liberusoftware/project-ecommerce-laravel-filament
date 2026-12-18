@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Order;
 use App\Notifications\OrderConfirmationNotification;
 use App\Notifications\OrderRefundedNotification;
+use App\Support\Money;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Testing\TestResponse;
@@ -45,7 +46,15 @@ class StripeWebhookTest extends TestCase
 
     private function charge(array $overrides = []): array
     {
-        return array_merge(['id' => 'ch_1', 'object' => 'charge', 'amount' => 10000, 'amount_refunded' => 0], $overrides);
+        return array_merge([
+            'id' => 'ch_1',
+            'object' => 'charge',
+            'amount' => 10000,
+            'amount_refunded' => 0,
+            'currency' => strtolower(Money::currency()),
+            'paid' => true,
+            'status' => 'succeeded',
+        ], $overrides);
     }
 
     public function test_invalid_signature_is_rejected(): void
@@ -164,5 +173,92 @@ class StripeWebhookTest extends TestCase
             ->assertStatus(200);
 
         Notification::assertNothingSent();
+    }
+
+    public function test_a_missing_signature_is_rejected_and_the_order_is_untouched(): void
+    {
+        $order = $this->order(Order::STATUS_PENDING);
+        $payload = json_encode(['id' => 'evt_1', 'object' => 'event', 'type' => 'charge.succeeded', 'data' => ['object' => $this->charge()]]);
+
+        $this->call('POST', '/stripe/webhook', [], [], [], [], $payload)->assertStatus(400);
+
+        $this->assertSame(Order::STATUS_PENDING, $order->fresh()->status);
+        Notification::assertNothingSent();
+    }
+
+    public function test_a_forged_signature_cannot_mark_an_order_paid(): void
+    {
+        $order = $this->order(Order::STATUS_PENDING);
+
+        $this->postWebhook(['type' => 'charge.succeeded', 'data' => ['object' => $this->charge()]], secret: 'attacker_secret')
+            ->assertStatus(400);
+
+        $this->assertSame(Order::STATUS_PENDING, $order->fresh()->status);
+        $this->assertNotSame('paid', $order->fresh()->payment_status);
+    }
+
+    public function test_charge_succeeded_matches_an_order_by_its_payment_intent(): void
+    {
+        $order = $this->order(Order::STATUS_PENDING, charge: 'pi_123');
+
+        $this->postWebhook(['type' => 'charge.succeeded', 'data' => ['object' => $this->charge(['id' => 'ch_9', 'payment_intent' => 'pi_123'])]])
+            ->assertStatus(200);
+
+        $this->assertSame(Order::STATUS_PAID, $order->fresh()->status);
+    }
+
+    public function test_a_charge_for_the_wrong_amount_does_not_mark_the_order_paid(): void
+    {
+        $order = $this->order(Order::STATUS_PENDING);
+
+        $this->postWebhook(['type' => 'charge.succeeded', 'data' => ['object' => $this->charge(['amount' => 100])]])
+            ->assertStatus(200);
+
+        $this->assertSame(Order::STATUS_PENDING, $order->fresh()->status);
+        Notification::assertNothingSent();
+    }
+
+    public function test_a_charge_in_another_currency_does_not_mark_the_order_paid(): void
+    {
+        $order = $this->order(Order::STATUS_PENDING);
+        $other = strtolower(Money::currency()) === 'jpy' ? 'usd' : 'jpy';
+
+        $this->postWebhook(['type' => 'charge.succeeded', 'data' => ['object' => $this->charge(['currency' => $other])]])
+            ->assertStatus(200);
+
+        $this->assertSame(Order::STATUS_PENDING, $order->fresh()->status);
+    }
+
+    public function test_a_charge_that_has_not_succeeded_does_not_mark_the_order_paid(): void
+    {
+        $order = $this->order(Order::STATUS_PENDING);
+
+        $this->postWebhook(['type' => 'charge.succeeded', 'data' => ['object' => $this->charge(['paid' => false, 'status' => 'pending'])]])
+            ->assertStatus(200);
+
+        $this->assertSame(Order::STATUS_PENDING, $order->fresh()->status);
+    }
+
+    public function test_a_charge_for_an_unknown_transaction_changes_nothing(): void
+    {
+        $order = $this->order(Order::STATUS_PENDING);
+
+        $this->postWebhook(['type' => 'charge.succeeded', 'data' => ['object' => $this->charge(['id' => 'ch_other', 'payment_intent' => 'pi_other'])]])
+            ->assertStatus(200);
+
+        $this->assertSame(Order::STATUS_PENDING, $order->fresh()->status);
+    }
+
+    public function test_a_duplicate_charge_succeeded_delivery_is_applied_once(): void
+    {
+        $order = $this->order(Order::STATUS_PENDING);
+        $event = ['type' => 'charge.succeeded', 'data' => ['object' => $this->charge()]];
+
+        $this->postWebhook($event)->assertStatus(200);
+        $this->postWebhook($event)->assertStatus(200);
+
+        $this->assertSame(Order::STATUS_PAID, $order->fresh()->status);
+        $this->assertSame(1, $order->statusHistory()->where('to_status', Order::STATUS_PAID)->count());
+        Notification::assertSentOnDemandTimes(OrderConfirmationNotification::class, 1);
     }
 }

@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\InvalidOrderTransitionException;
 use App\Models\Order;
 use App\Notifications\OrderConfirmationNotification;
 use App\Notifications\OrderRefundedNotification;
 use App\Services\StoreContext;
+use App\Support\Money;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Stripe\Exception\SignatureVerificationException;
 use Stripe\Webhook;
@@ -54,12 +57,21 @@ class StripeWebhookController extends Controller
 
     private function orderForCharge($charge): ?Order
     {
-        return isset($charge->id) ? Order::where('transaction_id', $charge->id)->first() : null;
+        // Checkout stores the PaymentIntent id; older orders may hold the charge id.
+        $ids = array_values(array_filter([$charge->id ?? null, $charge->payment_intent ?? null], 'is_string'));
+
+        return $ids === [] ? null : Order::whereIn('transaction_id', $ids)->first();
     }
 
     private function markPaid($charge): void
     {
         $order = $this->orderForCharge($charge);
+
+        if ($order && ! $this->chargeSettles($charge, $order)) {
+            Log::warning('Stripe charge does not settle its order; not marking it paid.', ['order_id' => $order->id, 'charge' => $charge->id ?? null]);
+
+            return;
+        }
 
         // Only when the webhook itself moves the order to paid (an async capture
         // the synchronous checkout didn't already confirm) do we email — otherwise
@@ -111,12 +123,27 @@ class StripeWebhookController extends Controller
      */
     private function transition(?Order $order, string $status, string $notes): bool
     {
-        if ($order && in_array($status, Order::TRANSITIONS[$order->status] ?? [], true)) {
-            $order->transitionTo($status, notes: $notes);
-
-            return true;
+        if (! $order || ! in_array($status, Order::TRANSITIONS[$order->status] ?? [], true)) {
+            return false;
         }
 
-        return false;
+        try {
+            $order->transitionTo($status, notes: $notes);
+        } catch (InvalidOrderTransitionException) {
+            // A concurrent or duplicate delivery already moved the order.
+            return false;
+        }
+
+        return true;
+    }
+
+    private function chargeSettles($charge, Order $order): bool
+    {
+        $currency = (string) ($order->currency_code ?: Money::currency());
+
+        return ($charge->paid ?? false) === true
+            && ($charge->status ?? null) === 'succeeded'
+            && (int) ($charge->amount ?? -1) === (int) round((float) $order->total_amount * 100)
+            && strtoupper((string) ($charge->currency ?? '')) === strtoupper($currency);
     }
 }
