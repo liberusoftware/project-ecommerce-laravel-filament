@@ -122,7 +122,10 @@ class OrderStoreScopeTest extends TestCase
 
         $this->postStripe('payments.example.com', [
             'type' => 'charge.succeeded',
-            'data' => ['object' => ['id' => 'ch_cross_store', 'object' => 'charge', 'amount' => 10000, 'amount_refunded' => 0]],
+            'data' => ['object' => [
+                'id' => 'ch_cross_store', 'object' => 'charge', 'amount' => 10000, 'amount_refunded' => 0,
+                'currency' => strtolower($order->currency_code), 'paid' => true, 'status' => 'succeeded',
+            ]],
         ])->assertOk();
 
         $this->assertSame(

@@ -10,6 +10,7 @@ use App\Traits\IsTenantModel;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 
 class Order extends Model
 {
@@ -159,6 +160,29 @@ class Order extends Model
      */
     public function transitionTo(string $status, ?int $changedBy = null, ?string $notes = null): void
     {
+        // Locked and re-read, so a webhook and a checkout racing on one order cannot both pass the check.
+        DB::transaction(function () use ($status, $changedBy, $notes) {
+            if ($this->exists) {
+                $current = static::withoutGlobalScopes()->whereKey($this->getKey())->lockForUpdate()->value('status');
+                if ($current !== null) {
+                    $this->status = $current;
+                    $this->syncOriginalAttribute('status');
+                }
+            }
+
+            $this->applyTransition($status, $changedBy, $notes);
+        });
+
+        $this->fireOutboundWebhooks($status);
+
+        // Generate the invoice once the order is paid (idempotent per order).
+        if ($status === self::STATUS_PAID) {
+            Invoice::generateForOrder($this);
+        }
+    }
+
+    private function applyTransition(string $status, ?int $changedBy, ?string $notes): void
+    {
         $from = $this->status;
 
         if (! in_array($status, self::TRANSITIONS[$from] ?? [], true)) {
@@ -189,13 +213,6 @@ class Order extends Model
             'changed_by' => $changedBy,
             'notes' => $notes,
         ]);
-
-        $this->fireOutboundWebhooks($status);
-
-        // Generate the invoice once the order is paid (idempotent per order).
-        if ($status === self::STATUS_PAID) {
-            Invoice::generateForOrder($this);
-        }
     }
 
     public function user()

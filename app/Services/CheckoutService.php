@@ -171,6 +171,10 @@ class CheckoutService
         if (! in_array($gateway, $accepted, true)) {
             throw new CheckoutException('That payment method is not available for this store.');
         }
+
+        if (! PaymentGatewayFactory::isVerified($gateway)) {
+            throw new CheckoutException('That payment method is not available at the moment.');
+        }
     }
 
     /**
@@ -224,6 +228,12 @@ class CheckoutService
      */
     public function grantDownloads(Order $order): void
     {
+        if (! $this->isPaid($order)) {
+            Log::warning('Refused to grant downloads for an unpaid order.', ['order_id' => $order->id]);
+
+            return;
+        }
+
         foreach ($order->items as $item) {
             $product = Product::find($item->product_id);
             if ($product && $product->is_downloadable) {
@@ -274,6 +284,12 @@ class CheckoutService
      */
     public function queueFulfilment(Order $order): bool
     {
+        if (! $this->isPaid($order)) {
+            Log::warning('Refused to queue fulfilment for an unpaid order.', ['order_id' => $order->id]);
+
+            return false;
+        }
+
         $suppliers = $this->suppliersFor($order->items()->with('product')->get());
 
         return $suppliers === [] || $this->queueWith($order, $suppliers);
@@ -281,7 +297,22 @@ class CheckoutService
 
     public function queueDropship(Order $order, string $supplierId): bool
     {
+        if (! $this->isPaid($order)) {
+            Log::warning('Refused to queue a dropship for an unpaid order.', ['order_id' => $order->id]);
+
+            return false;
+        }
+
         return $this->queueWith($order, [$supplierId]);
+    }
+
+    private function isPaid(Order $order): bool
+    {
+        $row = Order::withoutGlobalScopes()->whereKey($order->getKey())->first(['status', 'payment_status']);
+
+        return $row !== null
+            && in_array($row->status, [Order::STATUS_PAID, Order::STATUS_PROCESSING, Order::STATUS_SUPPLIER_QUEUED, Order::STATUS_SUPPLIER_FAILED, Order::STATUS_COMPLETED], true)
+            && ! in_array($row->payment_status, ['pending', 'processing', 'failed'], true);
     }
 
     /** @param  list<string>  $suppliers */
@@ -372,9 +403,35 @@ class CheckoutService
      */
     public function capturePayment(Order $order, string $gateway, array $paymentExtra): array
     {
-        return PaymentGatewayFactory::create($gateway)->processPayment((float) $order->total_amount, [
-            'order_id' => $order->id,
-            'customer_email' => $order->customer_email,
-        ] + $paymentExtra);
+        if (! PaymentGatewayFactory::isVerified($gateway)) {
+            return ['success' => false, 'error' => 'That payment method is not available at the moment.'];
+        }
+
+        // Claim the order: only a pending, unpaid, never-charged order is charged, and only once.
+        $claimed = Order::withoutGlobalScopes()
+            ->whereKey($order->getKey())
+            ->where('status', Order::STATUS_PENDING)
+            ->where(fn ($query) => $query->whereNull('payment_status')->orWhere('payment_status', 'pending'))
+            ->whereNull('transaction_id')
+            ->update(['payment_status' => 'processing']);
+
+        if ($claimed !== 1) {
+            return ['success' => false, 'error' => 'This order is not awaiting payment.'];
+        }
+
+        $order->forceFill(['payment_status' => 'processing'])->syncOriginalAttribute('payment_status');
+
+        try {
+            // Server-side keys win over $paymentExtra, so the request cannot choose the idempotency key.
+            return PaymentGatewayFactory::create($gateway)->processPayment((float) $order->total_amount, [
+                'order_id' => $order->id,
+                'customer_email' => $order->customer_email,
+                'idempotency_key' => 'ecommerce-order-'.$order->id.'-charge',
+            ] + $paymentExtra);
+        } catch (Throwable $e) {
+            Log::error('Payment gateway error: '.$e->getMessage(), ['order_id' => $order->id]);
+
+            return ['success' => false, 'error' => 'The payment could not be processed.'];
+        }
     }
 }

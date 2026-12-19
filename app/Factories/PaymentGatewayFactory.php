@@ -15,6 +15,23 @@ class PaymentGatewayFactory
         'paypal' => 'PayPal',
     ];
 
+    /** Gateways whose integration confirms a payment with the provider before reporting success. */
+    public const VERIFIED = ['stripe'];
+
+    public static function isVerified(string $gateway): bool
+    {
+        return in_array($gateway, self::VERIFIED, true);
+    }
+
+    /**
+     * @param  list<string>  $gateways
+     * @return list<string>
+     */
+    public static function offerable(array $gateways): array
+    {
+        return array_values(array_filter($gateways, self::isVerified(...)));
+    }
+
     /** Whether the deployment holds credentials for a gateway. Credentials are env, not merchant settings. */
     public static function isConfigured(string $gateway): bool
     {

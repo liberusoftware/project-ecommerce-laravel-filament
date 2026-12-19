@@ -30,7 +30,7 @@ class PaypalPaymentController extends Controller
             'payment_id' => $validated['paymentMethodId'],
         ]);
 
-        return response()->json($result);
+        return response()->json($result, ($result['unavailable'] ?? false) ? 503 : 200);
     }
 
     public function createSubscription(Request $request)
